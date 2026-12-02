@@ -17,7 +17,15 @@ dependencies = [
     "pyyaml (>=6.0.4,<7.0.0)"
 ]
 
+[tool.autopep8]
+max_line_length = 79
+
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "autopep8 (>=2.3.2,<3.0.0)"
+]

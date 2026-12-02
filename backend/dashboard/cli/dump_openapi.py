@@ -17,5 +17,6 @@ class DumpOpenApiCommand(Command):
             yaml.safe_dump(app.openapi(), allow_unicode=True, sort_keys=False),
             encoding="utf-8",
         )
-        self.line(f"<info>OpenAPI specification written to {output_path}</info>")
+        self.line(
+            f"<info>OpenAPI specification written to {output_path}</info>")
         return 0
