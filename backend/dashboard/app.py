@@ -21,6 +21,6 @@ async def redirect_main_to_docs():
     return RedirectResponse(url='/docs', status_code=302)
 
 
-@app.get("/health", tags=["System"])
+@app.get("/health", tags=["System"], operation_id='healthcheck')
 async def health_check():
     return {"status": "ok"}

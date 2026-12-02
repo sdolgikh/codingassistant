@@ -7,6 +7,9 @@ SPEC_PATH="${ROOT_DIR}/out/openapi.yaml"
 OUTPUT_PATH="${ROOT_DIR}/frontend/src/gen"
 GENERATOR_IMAGE="harbor.sapient.ru/wizard/python:3.14-deb13-openapi-generator"
 
+cd "${ROOT_DIR}"
+poetry run python -m backend.dashboard.cli dump-openapi
+
 if [[ ! -f "${SPEC_PATH}" ]]; then
     printf 'OpenAPI specification not found: %s\n' "${SPEC_PATH}" >&2
     exit 1
