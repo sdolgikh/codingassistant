@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+DOCKER_WORKSPACE_PATH="${LOCAL_WORKSPACE_FOLDER:-${ROOT_DIR}}"
 SPEC_PATH="${ROOT_DIR}/out/openapi.yaml"
 OUTPUT_PATH="${ROOT_DIR}/frontend/src/gen"
 GENERATOR_IMAGE="harbor.sapient.ru/wizard/python:3.14-deb13-openapi-generator"
@@ -19,7 +20,7 @@ fi
 mkdir -p "${OUTPUT_PATH}"
 
 docker run --rm \
-    --mount "type=bind,source=${ROOT_DIR},target=/workspace" \
+    --mount "type=bind,source=${DOCKER_WORKSPACE_PATH},target=/workspace" \
     "${GENERATOR_IMAGE}" \
     openapi-generator-cli generate \
     --input-spec /workspace/out/openapi.yaml \

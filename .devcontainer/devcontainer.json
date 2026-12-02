@@ -18,6 +18,9 @@
         // "customizations": {},
         // Uncomment to connect as an existing user other than the container default. More info: https://aka.ms/dev-containers-non-root.
         "remoteUser": "app",
+        "remoteEnv": {
+                "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+        },
         "customizations": {
                 "vscode": {
                         "extensions": [
@@ -31,6 +34,7 @@
                 }
         },
         "features": {
+                "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {"moby": false},
                 "ghcr.io/devcontainers/features/git:1": {}
         },
         "containerEnv": {
