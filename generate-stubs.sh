@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SPEC_PATH="${ROOT_DIR}/out/openapi.yaml"
+OUTPUT_PATH="${ROOT_DIR}/frontend/src/gen"
+GENERATOR_IMAGE="harbor.sapient.ru/wizard/python:3.14-deb13-openapi-generator"
+
+if [[ ! -f "${SPEC_PATH}" ]]; then
+    printf 'OpenAPI specification not found: %s\n' "${SPEC_PATH}" >&2
+    exit 1
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+    printf 'Docker is required to generate the API client.\n' >&2
+    exit 127
+fi
+
+mkdir -p "${OUTPUT_PATH}"
+
+docker run --rm \
+    --mount "type=bind,source=${ROOT_DIR},target=/workspace" \
+    "${GENERATOR_IMAGE}" \
+    openapi-generator-cli generate \
+    --input-spec /workspace/out/openapi.yaml \
+    --generator-name typescript-fetch \
+    --output /workspace/frontend/src/gen
