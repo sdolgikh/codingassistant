@@ -1,0 +1,30 @@
+volumes:
+  codingassistant-data:
+
+
+services:
+
+  pgdb:
+    image: postgres:17
+    restart: always
+    environment:
+      POSTGRES_USER: codingassistant
+      POSTGRES_PASSWORD: codingassistant
+      POSTGRES_DB: codingassistant
+      POSTGRES_INITDB_ARGS: --data-checksums
+    shm_size: 128mb
+    volumes:
+      - codingassistant-data:/var/lib/postgresql/data
+    ports:
+      - "0.0.0.0:9432:5432"
+  
+  pgdb-tests:
+    image: postgres:17
+    restart: always
+    environment:
+      POSTGRES_USER: codingassistant-tests
+      POSTGRES_PASSWORD: codingassistant-tests
+      POSTGRES_DB: codingassistant-tests
+      POSTGRES_INITDB_ARGS: --data-checksums
+    shm_size: 128mb
+
