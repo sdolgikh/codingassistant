@@ -1,5 +1,17 @@
+from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator
+
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
+
+from backend.dashboard.database import engine
+from backend.dashboard.routers import pipelines, pipeline_templates
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    yield
+    await engine.dispose()
 
 
 app = FastAPI(
@@ -9,7 +21,11 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
+    lifespan=lifespan,
 )
+
+app.include_router(pipeline_templates.router)
+app.include_router(pipelines.router)
 
 tags = [
     {"name": "System", "description": "System endpoints"},

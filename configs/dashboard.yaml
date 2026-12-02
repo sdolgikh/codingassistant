@@ -1,0 +1,2 @@
+DASHBOARD:
+  DATABASE_URL: postgresql+asyncpg://codingassistant:codingassistant@pgdb:5432/codingassistant
