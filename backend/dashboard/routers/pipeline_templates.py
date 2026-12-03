@@ -1,22 +1,20 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.dashboard.database import get_session
 from backend.dashboard.schemas import (
     PipelineTemplateCreate,
     PipelineTemplateRead,
     PipelineTemplateUpdate,
 )
+from backend.dependencies.db import RequireMainDBSession
 from backend.models import Pipeline, PipelineTemplate
 
 
 router = APIRouter(prefix="/pipeline-templates", tags=["Pipeline templates"])
-SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 
 
 @router.post(
@@ -26,7 +24,7 @@ SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 )
 async def create_pipeline_template(
     payload: PipelineTemplateCreate,
-    session: SessionDependency,
+    session: RequireMainDBSession,
 ) -> PipelineTemplate:
     template = PipelineTemplate(**payload.model_dump())
     session.add(template)
@@ -37,7 +35,7 @@ async def create_pipeline_template(
 
 @router.get("", response_model=list[PipelineTemplateRead])
 async def list_pipeline_templates(
-    session: SessionDependency,
+    session: RequireMainDBSession,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
 ) -> list[PipelineTemplate]:
@@ -53,7 +51,7 @@ async def list_pipeline_templates(
 @router.get("/{template_id}", response_model=PipelineTemplateRead)
 async def get_pipeline_template(
     template_id: UUID,
-    session: SessionDependency,
+    session: RequireMainDBSession,
 ) -> PipelineTemplate:
     template = await session.get(PipelineTemplate, template_id)
     if template is None:
@@ -65,7 +63,7 @@ async def get_pipeline_template(
 async def update_pipeline_template(
     template_id: UUID,
     payload: PipelineTemplateUpdate,
-    session: SessionDependency,
+    session: RequireMainDBSession,
 ) -> PipelineTemplate:
     template = await session.get(PipelineTemplate, template_id)
     if template is None:
@@ -86,7 +84,7 @@ async def update_pipeline_template(
 )
 async def delete_pipeline_template(
     template_id: UUID,
-    session: SessionDependency,
+    session: RequireMainDBSession,
 ) -> Response:
     template = await session.get(PipelineTemplate, template_id)
     if template is None:

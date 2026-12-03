@@ -1,11 +1,11 @@
-from contextlib import asynccontextmanager
 from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
-from backend.dashboard.database import engine
 from backend.dashboard.routers import pipelines, pipeline_templates
+from backend.dependencies.db import engine
 
 
 @asynccontextmanager
