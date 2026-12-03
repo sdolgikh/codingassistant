@@ -15,7 +15,8 @@ dependencies = [
     "python-dotenv (>=1.2.4,<2.0.0)",
     "cleo (>=2.1.0,<3.0.0)",
     "pyyaml (>=6.0.4,<7.0.0)",
-    "dynaconf (>=3.3.5,<4.0.0)"
+    "dynaconf (>=3.3.5,<4.0.0)",
+    "pytest (>=9.2.0,<10.0.0)"
 ]
 
 [tool.autopep8]
