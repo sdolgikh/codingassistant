@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, String, Text, Uuid, func
+from sqlalchemy import DateTime, FetchedValue, String, Text, Uuid, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 class PipelineTemplate(Base):
     __tablename__ = "pipeline_templates"
+
+    __mapper_args__ = {"eager_defaults": True}
 
     id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -29,6 +31,7 @@ class PipelineTemplate(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now(),
+        server_onupdate=FetchedValue(),
         nullable=False,
     )
 

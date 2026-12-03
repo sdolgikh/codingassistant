@@ -31,7 +31,6 @@ async def create_pipeline(
     pipeline = Pipeline(**payload.model_dump())
     session.add(pipeline)
     await session.commit()
-    await session.refresh(pipeline)
     return pipeline
 
 
@@ -97,7 +96,6 @@ async def update_pipeline(
         setattr(pipeline, field, value)
 
     await session.commit()
-    await session.refresh(pipeline)
     return pipeline
 
 

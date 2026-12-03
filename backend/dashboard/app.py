@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
+from sqlalchemy.engine.interfaces import IsolationLevel
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from backend.dashboard.config import AppConfig
@@ -12,7 +13,10 @@ from backend.dashboard.routers import pipeline_templates, pipelines
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator:
     config = AppConfig.from_settings()
-    engine = create_async_engine(config.DATABASE_URL, pool_pre_ping=True)
+    engine = create_async_engine(
+        config.DATABASE_URL,
+        pool_pre_ping=True,
+        isolation_level="SERIALIZABLE")
     app.state.main_db_session_maker = async_sessionmaker(
         engine,
         expire_on_commit=False,

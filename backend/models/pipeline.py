@@ -5,7 +5,17 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Enum as SQLAlchemyEnum, ForeignKey, Text, Uuid, func
+from sqlalchemy import (
+    DateTime,
+    FetchedValue,
+    ForeignKey,
+    Text,
+    Uuid,
+    func,
+)
+from sqlalchemy import (
+    Enum as SQLAlchemyEnum,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.models.base import Base
@@ -24,6 +34,8 @@ class PipelineStatus(StrEnum):
 
 class Pipeline(Base):
     __tablename__ = "pipelines"
+
+    __mapper_args__ = {"eager_defaults": True}
 
     id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -51,6 +63,7 @@ class Pipeline(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now(),
+        server_onupdate=FetchedValue(),
         nullable=False,
     )
 

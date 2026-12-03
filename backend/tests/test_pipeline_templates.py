@@ -1,7 +1,12 @@
+from uuid import UUID
+
 import pytest
 from httpx2 import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.dashboard.app import app
+from backend.models import PipelineTemplate
 
 
 @pytest.fixture
@@ -16,6 +21,7 @@ def template_payload() -> dict[str, object]:
 @pytest.mark.anyio
 async def test_create_pipeline_template_returns_created_template(
     client: AsyncClient,
+    db_session: AsyncSession,
     template_payload: dict[str, object],
 ) -> None:
     response = await client.post(
@@ -31,6 +37,14 @@ async def test_create_pipeline_template_returns_created_template(
     assert body["id"]
     assert body["created_at"]
     assert body["updated_at"]
+
+    stored_template = await db_session.scalar(
+        select(PipelineTemplate).where(
+            PipelineTemplate.id == UUID(body["id"])
+        )
+    )
+    assert stored_template is not None
+    assert stored_template.name == template_payload["name"]
 
 
 @pytest.mark.anyio

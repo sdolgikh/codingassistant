@@ -1,7 +1,7 @@
-import dotenv
 import os
-import uvicorn
 
+import dotenv
+import uvicorn
 
 if __name__ == "__main__":
     dotenv.load_dotenv()

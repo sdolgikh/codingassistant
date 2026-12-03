@@ -1,0 +1,1 @@
+DATABASE_URL: postgresql+asyncpg://codingassistant-tests:codingassistant-tests@pgdb-tests:5432/codingassistant-tests

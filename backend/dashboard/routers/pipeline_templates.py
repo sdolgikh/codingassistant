@@ -29,7 +29,6 @@ async def create_pipeline_template(
     template = PipelineTemplate(**payload.model_dump())
     session.add(template)
     await session.commit()
-    await session.refresh(template)
     return template
 
 
@@ -85,7 +84,6 @@ async def update_pipeline_template(
         setattr(template, field, value)
 
     await session.commit()
-    await session.refresh(template)
     return template
 
 
