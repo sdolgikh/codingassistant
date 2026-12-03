@@ -21,6 +21,7 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 
 mkdir -p "${OUTPUT_PATH}"
+find "${OUTPUT_PATH}" -mindepth 1 ! -path "${OUTPUT_PATH}/.gitignore" -exec rm -rf -- {} +
 
 docker run --rm \
     --mount "type=bind,source=${DOCKER_WORKSPACE_PATH},target=/workspace" \
