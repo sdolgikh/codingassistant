@@ -13,8 +13,7 @@ from backend.dashboard.schemas import (
 from backend.dependencies.db import RequireMainDBSession
 from backend.models import Pipeline, PipelineTemplate
 
-
-router = APIRouter(prefix="/pipeline-templates", tags=["Pipeline templates"])
+router = APIRouter(prefix="/pipeline-templates", tags=["Pipelines"])
 
 
 @router.post(

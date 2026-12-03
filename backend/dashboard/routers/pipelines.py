@@ -8,7 +8,6 @@ from backend.dashboard.schemas import PipelineCreate, PipelineRead, PipelineUpda
 from backend.dependencies.db import RequireMainDBSession
 from backend.models import Pipeline, PipelineTemplate
 
-
 router = APIRouter(prefix="/pipelines", tags=["Pipelines"])
 
 

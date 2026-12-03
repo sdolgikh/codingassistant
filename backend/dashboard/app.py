@@ -40,6 +40,7 @@ app.include_router(pipelines.router)
 
 tags = [
     {"name": "System", "description": "System endpoints"},
+    {"name": "Pipelines", "description": "Pipelines"}
 ]
 
 
