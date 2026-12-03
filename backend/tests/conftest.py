@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import (
 from backend.dashboard.app import app
 from backend.dashboard.config import AppConfig
 from backend.dependencies.db import get_main_db_session
+from backend.models import Pipeline, PipelineTemplate
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -61,6 +62,33 @@ async def db_session(
 ) -> AsyncIterator[AsyncSession]:
     async with test_session_maker() as session:
         yield session
+
+
+@pytest.fixture
+async def pipeline_test_data(
+    db_session: AsyncSession,
+) -> AsyncIterator[tuple[PipelineTemplate, Pipeline]]:
+    template = PipelineTemplate(
+        name="Test pipeline template",
+        description="Template used by API tests",
+        graph={"nodes": [{"id": "build"}], "edges": []},
+    )
+    db_session.add(template)
+    await db_session.flush()
+
+    pipeline = Pipeline(
+        template_id=template.id,
+        request="Build the test project",
+    )
+    db_session.add(pipeline)
+    await db_session.commit()
+
+    try:
+        yield template, pipeline
+    finally:
+        await db_session.delete(pipeline)
+        await db_session.delete(template)
+        await db_session.commit()
 
 
 @pytest.fixture

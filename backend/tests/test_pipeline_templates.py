@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.dashboard.app import app
-from backend.models import PipelineTemplate
+from backend.models import Pipeline, PipelineTemplate
 
 
 @pytest.fixture
@@ -114,3 +114,47 @@ async def test_create_pipeline_template_rejects_unknown_fields(
     )
 
     assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_list_pipeline_templates_returns_existing_templates(
+    client: AsyncClient,
+    pipeline_test_data: tuple[PipelineTemplate, Pipeline],
+) -> None:
+    template, _ = pipeline_test_data
+
+    response = await client.get(app.url_path_for("list_pipeline_templates"))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 1
+    assert body[0]["id"] == str(template.id)
+    assert body[0]["name"] == template.name
+    assert body[0]["description"] == template.description
+    assert body[0]["graph"] == template.graph
+    assert body[0]["created_at"]
+    assert body[0]["updated_at"]
+
+
+@pytest.mark.anyio
+async def test_get_pipeline_template_returns_requested_template(
+    client: AsyncClient,
+    pipeline_test_data: tuple[PipelineTemplate, Pipeline],
+) -> None:
+    template, _ = pipeline_test_data
+
+    response = await client.get(
+        app.url_path_for(
+            "get_pipeline_template",
+            template_id=str(template.id),
+        )
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == str(template.id)
+    assert body["name"] == template.name
+    assert body["description"] == template.description
+    assert body["graph"] == template.graph
+    assert body["created_at"]
+    assert body["updated_at"]
