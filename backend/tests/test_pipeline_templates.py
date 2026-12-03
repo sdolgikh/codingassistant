@@ -1,69 +1,53 @@
-import asyncio
-from unittest.mock import AsyncMock
-
 import pytest
-from pydantic import ValidationError
+from httpx2 import AsyncClient
 
-from backend.dashboard.routers.pipeline_templates import create_pipeline_template
-from backend.dashboard.schemas import PipelineTemplateCreate
-
-
-def run(coroutine):
-    return asyncio.run(coroutine)
+from backend.dashboard.app import app
 
 
-class FakeSession:
-    def __init__(self) -> None:
-        self.added = []
-        self.commit = AsyncMock()
-        self.refresh = AsyncMock()
-
-    def add(self, template) -> None:
-        self.added.append(template)
-
-
-def test_create_pipeline_template_creates_and_persists_template():
-    payload = PipelineTemplateCreate(
-        name="Release pipeline",
-        description="Build and deploy",
-        graph={"nodes": [{"id": "build"}], "edges": []},
-    )
-    session = FakeSession()
-
-    template = run(create_pipeline_template(payload, session))
-
-    assert template in session.added
-    assert template.name == "Release pipeline"
-    assert template.description == "Build and deploy"
-    assert template.graph == {"nodes": [{"id": "build"}], "edges": []}
-    session.commit.assert_awaited_once_with()
-    session.refresh.assert_awaited_once_with(template)
+@pytest.fixture
+def template_payload() -> dict[str, object]:
+    return {
+        "name": "Release pipeline",
+        "description": "Build and deploy",
+        "graph": {"nodes": [{"id": "build"}], "edges": []},
+    }
 
 
-def test_create_pipeline_template_allows_null_description():
-    payload = PipelineTemplateCreate(
-        name="Simple pipeline",
-        description=None,
-        graph={"nodes": [], "edges": []},
-    )
-    session = FakeSession()
-
-    template = run(create_pipeline_template(payload, session))
-
-    assert template.description is None
-
-
-def test_create_pipeline_template_route_has_201_status_code():
-    from backend.dashboard.routers.pipeline_templates import router
-
-    route = next(
-        route
-        for route in router.routes
-        if getattr(route, "path", None) == "/pipeline-templates"
-        and "POST" in route.methods
+@pytest.mark.anyio
+async def test_create_pipeline_template_returns_created_template(
+    client: AsyncClient,
+    template_payload: dict[str, object],
+) -> None:
+    response = await client.post(
+        app.url_path_for("create_pipeline_template"),
+        json=template_payload,
     )
 
-    assert route.status_code == 201
+    assert response.status_code == 201
+    body = response.json()
+    assert body["name"] == template_payload["name"]
+    assert body["description"] == template_payload["description"]
+    assert body["graph"] == template_payload["graph"]
+    assert body["id"]
+    assert body["created_at"]
+    assert body["updated_at"]
+
+
+@pytest.mark.anyio
+async def test_create_pipeline_template_allows_null_description(
+    client: AsyncClient,
+) -> None:
+    response = await client.post(
+        app.url_path_for("create_pipeline_template"),
+        json={
+            "name": "Simple pipeline",
+            "description": None,
+            "graph": {"nodes": [], "edges": []},
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["description"] is None
 
 
 @pytest.mark.parametrize(
@@ -74,29 +58,45 @@ def test_create_pipeline_template_route_has_201_status_code():
         ("graph", None),
     ],
 )
-def test_create_pipeline_template_rejects_invalid_required_fields(field, value):
-    payload = {
-        "name": "Valid name",
-        "graph": {"nodes": [], "edges": []},
-    }
-    payload[field] = value
+@pytest.mark.anyio
+async def test_create_pipeline_template_rejects_invalid_required_fields(
+    client: AsyncClient,
+    template_payload: dict[str, object],
+    field: str,
+    value: object,
+) -> None:
+    payload = {**template_payload, field: value}
 
-    with pytest.raises(ValidationError):
-        PipelineTemplateCreate.model_validate(payload)
+    response = await client.post(
+        app.url_path_for("create_pipeline_template"),
+        json=payload,
+    )
+
+    assert response.status_code == 422
 
 
-def test_create_pipeline_template_requires_name_and_graph():
-    with pytest.raises(ValidationError):
-        PipelineTemplateCreate.model_validate(
-            {"description": "missing fields"})
+@pytest.mark.anyio
+async def test_create_pipeline_template_requires_name_and_graph(
+    client: AsyncClient,
+) -> None:
+    response = await client.post(
+        app.url_path_for("create_pipeline_template"),
+        json={"description": "missing fields"},
+    )
+
+    assert response.status_code == 422
 
 
-def test_create_pipeline_template_rejects_unknown_fields():
-    with pytest.raises(ValidationError):
-        PipelineTemplateCreate.model_validate(
-            {
-                "name": "Valid name",
-                "graph": {},
-                "unexpected": True,
-            }
-        )
+@pytest.mark.anyio
+async def test_create_pipeline_template_rejects_unknown_fields(
+    client: AsyncClient,
+    template_payload: dict[str, object],
+) -> None:
+    payload = {**template_payload, "unexpected": True}
+
+    response = await client.post(
+        app.url_path_for("create_pipeline_template"),
+        json=payload,
+    )
+
+    assert response.status_code == 422

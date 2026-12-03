@@ -1,23 +1,18 @@
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import Depends
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
-
-from backend.dashboard.config import AppConfig
+from fastapi import Depends, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
-config = AppConfig.from_settings()
-engine = create_async_engine(config.DATABASE_URL, pool_pre_ping=True)
-SessionFactory = async_sessionmaker(engine, expire_on_commit=False)
+async def get_main_db_session(request: Request) -> AsyncIterator[AsyncSession]:
+    session_maker = getattr(request.app.state, "main_db_session_maker", None)
+    if session_maker is None:
+        raise RuntimeError(
+            "Main DB session maker has not been initialized by the app lifespan"
+        )
 
-
-async def get_main_db_session() -> AsyncIterator[AsyncSession]:
-    async with SessionFactory() as session:
+    async with session_maker() as session:
         yield session
 
 

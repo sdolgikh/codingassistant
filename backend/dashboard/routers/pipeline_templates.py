@@ -19,6 +19,7 @@ router = APIRouter(prefix="/pipeline-templates", tags=["Pipeline templates"])
 
 @router.post(
     "",
+    operation_id="create_pipeline_template",
     response_model=PipelineTemplateRead,
     status_code=status.HTTP_201_CREATED,
 )
@@ -33,7 +34,11 @@ async def create_pipeline_template(
     return template
 
 
-@router.get("", response_model=list[PipelineTemplateRead])
+@router.get(
+    "",
+    operation_id="list_pipeline_templates",
+    response_model=list[PipelineTemplateRead],
+)
 async def list_pipeline_templates(
     session: RequireMainDBSession,
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -48,7 +53,11 @@ async def list_pipeline_templates(
     return list(result)
 
 
-@router.get("/{template_id}", response_model=PipelineTemplateRead)
+@router.get(
+    "/{template_id}",
+    operation_id="get_pipeline_template",
+    response_model=PipelineTemplateRead,
+)
 async def get_pipeline_template(
     template_id: UUID,
     session: RequireMainDBSession,
@@ -59,7 +68,11 @@ async def get_pipeline_template(
     return template
 
 
-@router.patch("/{template_id}", response_model=PipelineTemplateRead)
+@router.patch(
+    "/{template_id}",
+    operation_id="update_pipeline_template",
+    response_model=PipelineTemplateRead,
+)
 async def update_pipeline_template(
     template_id: UUID,
     payload: PipelineTemplateUpdate,
@@ -79,6 +92,7 @@ async def update_pipeline_template(
 
 @router.delete(
     "/{template_id}",
+    operation_id="delete_pipeline_template",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
 )

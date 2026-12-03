@@ -12,7 +12,12 @@ from backend.models import Pipeline, PipelineTemplate
 router = APIRouter(prefix="/pipelines", tags=["Pipelines"])
 
 
-@router.post("", response_model=PipelineRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    operation_id="create_pipeline",
+    response_model=PipelineRead,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_pipeline(
     payload: PipelineCreate,
     session: RequireMainDBSession,
@@ -31,7 +36,11 @@ async def create_pipeline(
     return pipeline
 
 
-@router.get("", response_model=list[PipelineRead])
+@router.get(
+    "",
+    operation_id="list_pipelines",
+    response_model=list[PipelineRead],
+)
 async def list_pipelines(
     session: RequireMainDBSession,
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -46,7 +55,11 @@ async def list_pipelines(
     return list(result)
 
 
-@router.get("/{pipeline_id}", response_model=PipelineRead)
+@router.get(
+    "/{pipeline_id}",
+    operation_id="get_pipeline",
+    response_model=PipelineRead,
+)
 async def get_pipeline(
     pipeline_id: UUID,
     session: RequireMainDBSession,
@@ -57,7 +70,11 @@ async def get_pipeline(
     return pipeline
 
 
-@router.patch("/{pipeline_id}", response_model=PipelineRead)
+@router.patch(
+    "/{pipeline_id}",
+    operation_id="update_pipeline",
+    response_model=PipelineRead,
+)
 async def update_pipeline(
     pipeline_id: UUID,
     payload: PipelineUpdate,
@@ -87,6 +104,7 @@ async def update_pipeline(
 
 @router.delete(
     "/{pipeline_id}",
+    operation_id="delete_pipeline",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
 )
